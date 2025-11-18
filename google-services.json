@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "189686597254",
+    "project_id": "diverse-chat",
+    "storage_bucket": "diverse-chat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:189686597254:android:6ae990a963a35de9c2b307",
+        "android_client_info": {
+          "package_name": "com.diversechat.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDY7mHyM9RreBl1E-uIrA1MAjnhSrEWWJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
