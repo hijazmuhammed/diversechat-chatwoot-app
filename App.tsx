@@ -35,12 +35,21 @@ if (__DEV__) {
 function useForegroundNotifications() {
   useEffect(() => {
     const unsubscribe = messaging().onMessage(async remoteMessage => {
-      console.log('📩 Foreground FCM Message:', remoteMessage);
+      try {
+        console.log('[FCM] Foreground message received', {
+          messageId: remoteMessage.messageId,
+          from: remoteMessage.from,
+          data: remoteMessage.data,
+          notification: remoteMessage.notification,
+        });
 
-      const title = remoteMessage.notification?.title ?? 'New Notification';
-      const body = remoteMessage.notification?.body ?? '';
+        const title = remoteMessage.notification?.title ?? 'New Notification';
+        const body = remoteMessage.notification?.body ?? '';
 
-      Alert.alert(title, body);
+        Alert.alert(title, body);
+      } catch (error) {
+        console.log('[FCM] Error handling foreground message', error);
+      }
     });
 
     return unsubscribe;

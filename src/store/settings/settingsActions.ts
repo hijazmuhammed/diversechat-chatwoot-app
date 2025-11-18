@@ -147,6 +147,7 @@ export const settingsActions = {
         // return { fcmToken };
 
         const permissionEnabled = await messaging().hasPermission();
+        console.log('[FCM] Current notification permission status', permissionEnabled);
         const deviceId = await getUniqueId();
         const devicePlatform = getSystemName();
         const manufacturer = await getManufacturer();
@@ -160,8 +161,10 @@ export const settingsActions = {
 
         if (!permissionEnabled || permissionEnabled === -1) {
           if (isAndroidAPILevelGreater32) {
+            console.log('[FCM] Requesting POST_NOTIFICATIONS permission on Android');
             await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
           }
+          console.log('[FCM] Requesting notification permission via Firebase');
           await messaging().requestPermission();
         }
 
@@ -170,7 +173,7 @@ export const settingsActions = {
         // await messaging().registerDeviceForRemoteMessages();
         await sleep(1000);
         const fcmToken = await messaging().getToken();
-        console.log('FCM TOKEN:', fcmToken);
+        console.log('[FCM] Retrieved FCM token', fcmToken);
 
         const pushData: PushPayload = {
           subscription_type: 'fcm',
@@ -184,9 +187,16 @@ export const settingsActions = {
             device_id: deviceId,
           },
         };
+        console.log('[FCM] Registering device with backend', {
+          devicePlatform,
+          apiLevel,
+          brandName,
+          buildNumber,
+        });
         await SettingsService.saveDeviceDetails(pushData);
         return { fcmToken };
       } catch (error) {
+        console.log('[FCM] Error saving device details', error);
         // Sentry.captureException(error);
         return rejectWithValue(
           error instanceof Error ? error.message : 'Error saving device details',

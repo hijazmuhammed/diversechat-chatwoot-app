@@ -38,9 +38,6 @@ import Inter60020 from '@/assets/fonts/Inter-600-20.ttf';
 // messaging().setBackgroundMessageHandler(async remoteMessage => {
 //   console.log('Message handled in the background!', remoteMessage);
 // });
-messaging().setBackgroundMessageHandler(async remoteMessage => {
-  console.log('Message handled in the background!', remoteMessage);
-});
 
 export const AppNavigationContainer = () => {
   const [fontsLoaded] = useFonts({
@@ -73,7 +70,7 @@ export const AppNavigationContainer = () => {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     // getStateFromPath: App running, receives deep link - handles SSO callbacks and conversation navigation
-    getStateFromPath: (path: string, config: Record<string, unknown>) => {
+    getStateFromPath: (path: string, config: Parameters<typeof getStateFromPath>[1]) => {
       // Handle SSO callback - App running, receives deep link
       if (path.includes(SSO_CALLBACK_URL) || path.includes('auth/saml')) {
         const ssoParams = SsoUtils.parseCallbackUrl(`chatwootapp://${path}`);
@@ -132,29 +129,31 @@ export const AppNavigationContainer = () => {
 
       // FIREBASE REMOVED: Initial notification handling commented out
       // getInitialNotification: When the application is opened from a quit state.
-      // const message = await messaging().getInitialNotification();
-      // if (message) {
-      //   const notification = findNotificationFromFCM({ message });
-      //   const camelCaseNotification = transformNotification(notification);
-      //   const conversationLink = findConversationLinkFromPush({
-      //     notification: camelCaseNotification,
-      //     installationUrl,
-      //   });
-      //   if (conversationLink) {
-      //     return conversationLink;
-      //   }
-      // }
-      const message = await messaging().getInitialNotification();
-      if (message) {
-        const notification = findNotificationFromFCM({ message });
-        const camelCaseNotification = transformNotification(notification);
-        const conversationLink = findConversationLinkFromPush({
-          notification: camelCaseNotification,
-          installationUrl,
-        });
-        if (conversationLink) {
-          return conversationLink;
+      console.log('[FCM] Checking initial notification from quit state...');
+      try {
+        const message = await messaging().getInitialNotification();
+        if (message) {
+          console.log('[FCM] Initial notification from quit state', {
+            messageId: message.messageId,
+            data: message.data,
+            notification: message.notification,
+          });
+          const notification = findNotificationFromFCM({ message });
+          const camelCaseNotification = transformNotification(notification);
+          const conversationLink = findConversationLinkFromPush({
+            notification: camelCaseNotification,
+            installationUrl,
+          });
+          if (conversationLink) {
+            console.log('[FCM] Derived initial conversation link', conversationLink);
+            return conversationLink;
+          }
+          console.log('[FCM] No conversation link derived from initial notification');
+        } else {
+          console.log('[FCM] No initial notification found on app start');
         }
+      } catch (error) {
+        console.log('[FCM] Error while handling initial notification', error);
       }
       return undefined;
     },
@@ -192,16 +191,30 @@ export const AppNavigationContainer = () => {
       // });
       const unsubscribeNotification = messaging().onNotificationOpenedApp(
         (message: FirebaseMessagingTypes.RemoteMessage | null) => {
-          if (message) {
-            const notification = findNotificationFromFCM({ message });
-            const camelCaseNotification = transformNotification(notification);
-            const conversationLink = findConversationLinkFromPush({
-              notification: camelCaseNotification,
-              installationUrl,
-            });
-            if (conversationLink) {
-              listener(conversationLink);
+          try {
+            if (message) {
+              console.log('[FCM] Notification opened app from background', {
+                messageId: message.messageId,
+                data: message.data,
+                notification: message.notification,
+              });
+              const notification = findNotificationFromFCM({ message });
+              const camelCaseNotification = transformNotification(notification);
+              const conversationLink = findConversationLinkFromPush({
+                notification: camelCaseNotification,
+                installationUrl,
+              });
+              if (conversationLink) {
+                console.log('[FCM] Derived background conversation link', conversationLink);
+                listener(conversationLink);
+              } else {
+                console.log('[FCM] No conversation link derived from background notification');
+              }
+            } else {
+              console.log('[FCM] onNotificationOpenedApp called with null message');
             }
+          } catch (error) {
+            console.log('[FCM] Error handling notification-opened event', error);
           }
         },
       );

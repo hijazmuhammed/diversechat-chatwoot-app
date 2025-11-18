@@ -15,13 +15,26 @@ if (Platform.OS === 'ios') {
 
 export const clearAllDeliveredNotifications = async () => {
   if (Platform.OS === 'ios' && notifee) {
+    console.log('[Notifee] Clearing all delivered notifications on iOS');
     await notifee.cancelAllNotifications();
+  } else {
+    console.log('[Notifee] Skipping clearAllDeliveredNotifications', {
+      platform: Platform.OS,
+      hasNotifee: !!notifee,
+    });
   }
 };
 
 export const updateBadgeCount = async ({ count = 0 }) => {
   if (Platform.OS === 'ios' && count >= 0 && notifee) {
+    console.log('[Notifee] Updating iOS badge count', { count });
     await notifee.setBadgeCount(count);
+  } else {
+    console.log('[Notifee] Skipping updateBadgeCount', {
+      platform: Platform.OS,
+      hasNotifee: !!notifee,
+      count,
+    });
   }
 };
 
