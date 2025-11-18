@@ -4,7 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     name: 'Diverse Chat',
     slug: process.env.EXPO_PUBLIC_APP_SLUG || 'diversechat-mobile',
-    version: '1.1.10',
+    version: '1.1.10+3',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
@@ -32,7 +32,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
       // FIREBASE REMOVED: Google Services file no longer needed
       // googleServicesFile: process.env.EXPO_PUBLIC_IOS_GOOGLE_SERVICES_FILE,
-      googleServicesFile: process.env.EXPO_PUBLIC_IOS_GOOGLE_SERVICES_FILE,
+      // googleServicesFile: process.env.EXPO_PUBLIC_IOS_GOOGLE_SERVICES_FILE,
+      googleServicesFile: './google-services.json',
       entitlements: { 'aps-environment': 'production' },
       associatedDomains: ['applinks:diversechat.com'],
     },
@@ -46,7 +47,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       // FIREBASE REMOVED: Google Services file no longer needed
       // googleServicesFile: process.env.EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE,
-      googleServicesFile: process.env.EXPO_PUBLIC_ANDROID_GOOGLE_SERVICES_FILE,
+      googleServicesFile: './google-services.json',
       intentFilters: [
         {
           action: 'VIEW',
