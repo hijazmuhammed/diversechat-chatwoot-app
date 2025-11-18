@@ -1,6 +1,7 @@
 {
   "name": "@chatwoot/mobile-app",
   "version": "1.1.10",
+  "main": "index.js",
   "scripts": {
     "start": "expo start --dev-client",
     "start:production": "expo start --no-dev --minify",

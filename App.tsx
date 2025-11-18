@@ -1,16 +1,21 @@
+import React, { useEffect } from 'react';
 import * as Sentry from '@sentry/react-native';
+import { Alert } from 'react-native';
 
 import Constants from 'expo-constants';
 import App from './src/app';
 
-// TODO: It is a temporary fix to fix the reanimated logger issue
-// Ref: https://github.com/gorhom/react-native-bottom-sheet/issues/1983
-// https://github.com/dohooo/react-native-reanimated-carousel/issues/706
+import messaging from '@react-native-firebase/messaging';
+
+// TODO: Temporary fix for reanimated logger issue
 import './reanimatedConfig';
 // import './wdyr';
 
 const isStorybookEnabled = Constants.expoConfig?.extra?.eas?.storybookEnabled;
 
+// ---------------------------
+// SENTRY INITIALIZATION
+// ---------------------------
 if (!__DEV__) {
   Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
@@ -23,7 +28,38 @@ if (__DEV__) {
   // eslint-disable-next-line
   require('./ReactotronConfig');
 }
-// Ref: https://dev.to/dannyhw/how-to-swap-between-react-native-storybook-and-your-app-p3o
+
+// ---------------------------
+// FOREGROUND PUSH HANDLER
+// ---------------------------
+function useForegroundNotifications() {
+  useEffect(() => {
+    const unsubscribe = messaging().onMessage(async remoteMessage => {
+      console.log('📩 Foreground FCM Message:', remoteMessage);
+
+      const title = remoteMessage.notification?.title ?? 'New Notification';
+      const body = remoteMessage.notification?.body ?? '';
+
+      Alert.alert(title, body);
+    });
+
+    return unsubscribe;
+  }, []);
+}
+
+// ---------------------------
+// ROOT APP WRAPPER
+// ---------------------------
+function RootApp() {
+  // enable FCM foreground handler
+  useForegroundNotifications();
+
+  return <App />;
+}
+
+// ---------------------------
+// EXPORT LOGIC (STORYBOOK / SENTRY / DEV)
+// ---------------------------
 export default (() => {
   if (isStorybookEnabled === 'true') {
     // eslint-disable-next-line
@@ -31,9 +67,9 @@ export default (() => {
   }
 
   if (!__DEV__) {
-    return Sentry.wrap(App);
+    return Sentry.wrap(RootApp);
   }
 
   console.log('Loading Development App');
-  return App;
+  return RootApp;
 })();
