@@ -25,9 +25,22 @@ const createAuthThunk = <TResponse, TPayload>(
   return createAsyncThunk<TResponse, TPayload, { rejectValue: ApiErrorResponse }>(
     type,
     async (payload, { rejectWithValue }) => {
+      console.log(`🔄 [AUTH ACTION] ${type} started`, {
+        payload: type.includes('login') ? { email: (payload as any)?.email } : payload,
+        timestamp: new Date().toISOString(),
+      });
+
       try {
-        return await handler(payload);
+        const result = await handler(payload);
+        console.log(`✅ [AUTH ACTION] ${type} succeeded`, {
+          timestamp: new Date().toISOString(),
+        });
+        return result;
       } catch (error) {
+        console.error(`❌ [AUTH ACTION] ${type} failed`, {
+          error: error instanceof Error ? error.message : 'Unknown error',
+          timestamp: new Date().toISOString(),
+        });
         return rejectWithValue(handleApiError(error, errorMessage));
       }
     },

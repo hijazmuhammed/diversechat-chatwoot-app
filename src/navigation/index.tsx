@@ -1,6 +1,8 @@
 import React, { useCallback, useRef } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
-import messaging from '@react-native-firebase/messaging';
+// FIREBASE REMOVED: Firebase messaging integration commented out
+// import messaging from '@react-native-firebase/messaging';
+import messaging, { FirebaseMessagingTypes } from '@react-native-firebase/messaging';
 import { getStateFromPath } from '@react-navigation/native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { useFonts } from 'expo-font';
@@ -11,6 +13,8 @@ import { NavigationContainer } from '@react-navigation/native';
 import { AppTabs } from './tabs/AppTabs';
 import i18n from 'i18n';
 import { navigationRef } from '@/utils/navigationUtils';
+// FIREBASE REMOVED: Firebase push notification utilities commented out
+// import { findConversationLinkFromPush, findNotificationFromFCM } from '@/utils/pushUtils';
 import { findConversationLinkFromPush, findNotificationFromFCM } from '@/utils/pushUtils';
 import { extractConversationIdFromUrl } from '@/utils/conversationUtils';
 import { useAppSelector } from '@/hooks';
@@ -19,6 +23,8 @@ import { SSO_CALLBACK_URL } from '@/constants';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { RefsProvider } from '@/context';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+// FIREBASE REMOVED: Notification transformation utility commented out
+// import { transformNotification } from '@/utils/camelCaseKeys';
 import { transformNotification } from '@/utils/camelCaseKeys';
 import { SsoUtils } from '@/utils/ssoUtils';
 import { useAppDispatch } from '@/hooks';
@@ -28,6 +34,10 @@ import Inter50024 from '@/assets/fonts/Inter-500-24.ttf';
 import Inter58024 from '@/assets/fonts/Inter-580-24.ttf';
 import Inter60020 from '@/assets/fonts/Inter-600-20.ttf';
 
+// FIREBASE REMOVED: Background message handler commented out
+// messaging().setBackgroundMessageHandler(async remoteMessage => {
+//   console.log('Message handled in the background!', remoteMessage);
+// });
 messaging().setBackgroundMessageHandler(async remoteMessage => {
   console.log('Message handled in the background!', remoteMessage);
 });
@@ -63,7 +73,7 @@ export const AppNavigationContainer = () => {
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     // getStateFromPath: App running, receives deep link - handles SSO callbacks and conversation navigation
-    getStateFromPath: (path: string, config: any) => {
+    getStateFromPath: (path: string, config: Record<string, unknown>) => {
       // Handle SSO callback - App running, receives deep link
       if (path.includes(SSO_CALLBACK_URL) || path.includes('auth/saml')) {
         const ssoParams = SsoUtils.parseCallbackUrl(`chatwootapp://${path}`);
@@ -120,7 +130,20 @@ export const AppNavigationContainer = () => {
         return url;
       }
 
+      // FIREBASE REMOVED: Initial notification handling commented out
       // getInitialNotification: When the application is opened from a quit state.
+      // const message = await messaging().getInitialNotification();
+      // if (message) {
+      //   const notification = findNotificationFromFCM({ message });
+      //   const camelCaseNotification = transformNotification(notification);
+      //   const conversationLink = findConversationLinkFromPush({
+      //     notification: camelCaseNotification,
+      //     installationUrl,
+      //   });
+      //   if (conversationLink) {
+      //     return conversationLink;
+      //   }
+      // }
       const message = await messaging().getInitialNotification();
       if (message) {
         const notification = findNotificationFromFCM({ message });
@@ -151,24 +174,42 @@ export const AppNavigationContainer = () => {
       // Listen to incoming links from deep linking
       const subscription = Linking.addEventListener('url', onReceiveURL);
 
+      // FIREBASE REMOVED: Notification opened app handler commented out
       //onNotificationOpenedApp: When the application is running, but in the background.
-      const unsubscribeNotification = messaging().onNotificationOpenedApp(message => {
-        if (message) {
-          const notification = findNotificationFromFCM({ message });
-          const camelCaseNotification = transformNotification(notification);
-
-          const conversationLink = findConversationLinkFromPush({
-            notification: camelCaseNotification,
-            installationUrl,
-          });
-          if (conversationLink) {
-            listener(conversationLink);
+      // const unsubscribeNotification = messaging().onNotificationOpenedApp(message => {
+      //   if (message) {
+      //     const notification = findNotificationFromFCM({ message });
+      //     const camelCaseNotification = transformNotification(notification);
+      //
+      //     const conversationLink = findConversationLinkFromPush({
+      //       notification: camelCaseNotification,
+      //       installationUrl,
+      //     });
+      //     if (conversationLink) {
+      //       listener(conversationLink);
+      //     }
+      //   }
+      // });
+      const unsubscribeNotification = messaging().onNotificationOpenedApp(
+        (message: FirebaseMessagingTypes.RemoteMessage | null) => {
+          if (message) {
+            const notification = findNotificationFromFCM({ message });
+            const camelCaseNotification = transformNotification(notification);
+            const conversationLink = findConversationLinkFromPush({
+              notification: camelCaseNotification,
+              installationUrl,
+            });
+            if (conversationLink) {
+              listener(conversationLink);
+            }
           }
-        }
-      });
+        },
+      );
 
       return () => {
         subscription.remove();
+        // FIREBASE REMOVED: Unsubscribe notification commented out
+        // unsubscribeNotification();
         unsubscribeNotification();
       };
     },

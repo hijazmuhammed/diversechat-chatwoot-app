@@ -12,7 +12,7 @@ import {
   useBottomSheetSpringConfigs,
 } from '@gorhom/bottom-sheet';
 import DeviceInfo from 'react-native-device-info';
-import * as WebBrowser from 'expo-web-browser';
+// import * as WebBrowser from 'expo-web-browser';
 import ChatWootWidget from '@chatwoot/react-native-widget';
 import { useSelector } from 'react-redux';
 import * as Application from 'expo-application';
@@ -22,7 +22,7 @@ import { resetNotifications } from '@/store/notification/notificationSlice';
 import { clearAllContacts } from '@/store/contact/contactSlice';
 
 import i18n from 'i18n';
-import { HELP_URL } from '@/constants/url';
+// import { HELP_URL } from '@/constants/url';
 import { tailwind } from '@/theme';
 
 import {
@@ -40,7 +40,7 @@ import { UserAvatar } from './components/UserAvatar';
 
 import { LANGUAGES, TAB_BAR_HEIGHT } from '@/constants';
 import { useRefsContext } from '@/context';
-import { ChatwootIcon, NotificationIcon, SwitchIcon, TranslateIcon } from '@/svg-icons';
+import { /* ChatwootIcon, */ NotificationIcon, SwitchIcon, TranslateIcon } from '@/svg-icons';
 import { GenericListType } from '@/types';
 
 import { useHaptic } from '@/utils';
@@ -122,7 +122,7 @@ const SettingsScreen = () => {
 
   const isChatwootCloud = useAppSelector(selectIsChatwootCloud);
 
-  const chatwootInstance = isChatwootCloud ? `${appName} cloud` : `${appName} self-hosted`;
+  const chatwootInstance = isChatwootCloud ? `${appName} cloud` : `${appName} `;
 
   const accounts = useSelector(selectAccounts) || [];
 
@@ -192,9 +192,9 @@ const SettingsScreen = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLocale]);
 
-  const openURL = async () => {
-    await WebBrowser.openBrowserAsync(HELP_URL);
-  };
+  // const openURL = async () => {
+  //   await WebBrowser.openBrowserAsync(HELP_URL);
+  // };
 
   // const openSystemSettings = () => {
   //   if (Platform.OS === 'ios') {
@@ -251,24 +251,24 @@ const SettingsScreen = () => {
     },
   ];
 
-  const supportList: GenericListType[] = [
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.READ_DOCS'),
-      icon: <SwitchIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: openURL,
-    },
-    {
-      hasChevron: true,
-      title: i18n.t('SETTINGS.CHAT_WITH_US'),
-      icon: <ChatwootIcon />,
-      subtitle: '',
-      subtitleType: 'light',
-      onPressListItem: () => toggleWidget(true),
-    },
-  ];
+  // const supportList: GenericListType[] = [
+  //   {
+  //     hasChevron: true,
+  //     title: i18n.t('SETTINGS.READ_DOCS'),
+  //     icon: <SwitchIcon />,
+  //     subtitle: '',
+  //     subtitleType: 'light',
+  //     onPressListItem: openURL,
+  //   },
+  //   {
+  //     hasChevron: true,
+  //     title: i18n.t('SETTINGS.CHAT_WITH_US'),
+  //     icon: <ChatwootIcon />,
+  //     subtitle: '',
+  //     subtitleType: 'light',
+  //     onPressListItem: () => toggleWidget(true),
+  //   },
+  // ];
 
   return (
     <SafeAreaView style={tailwind.style('flex-1 bg-white font-inter-normal-20')}>
@@ -304,9 +304,9 @@ const SettingsScreen = () => {
         <Animated.View style={tailwind.style('pt-6')}>
           <SettingsList sectionTitle={i18n.t('SETTINGS.PREFERENCES')} list={preferencesList} />
         </Animated.View>
-        <Animated.View style={tailwind.style('pt-6')}>
+        {/* <Animated.View style={tailwind.style('pt-6')}>
           <SettingsList sectionTitle={i18n.t('SETTINGS.SUPPORT')} list={supportList} />
-        </Animated.View>
+        </Animated.View> */}
         <Animated.View style={tailwind.style('pt-6 mx-4')}>
           <Button
             variant="secondary"

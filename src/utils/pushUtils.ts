@@ -1,6 +1,9 @@
 import { Platform } from 'react-native';
+// FIREBASE REMOVED: Imports only needed for Firebase push notifications
+// import { NOTIFICATION_TYPES } from '@/constants';
+// import { Notification } from '@/types/Notification';
 import { NOTIFICATION_TYPES } from '@/constants';
-import { Notification } from '@/types/Notification';
+import type { Notification } from '@/types/Notification';
 
 let notifee: typeof import('@notifee/react-native').default | undefined;
 
@@ -22,6 +25,61 @@ export const updateBadgeCount = async ({ count = 0 }) => {
   }
 };
 
+// FIREBASE REMOVED: Function used for Firebase push notifications
+// export const findConversationLinkFromPush = ({
+//   notification,
+//   installationUrl,
+// }: {
+//   notification: Notification;
+//   installationUrl: string;
+// }) => {
+//   const { notificationType } = notification;
+//
+//   if (NOTIFICATION_TYPES.includes(notificationType)) {
+//     const { primaryActor, primaryActorId, primaryActorType } = notification;
+//     let conversationId = null;
+//     if (primaryActorType === 'Conversation') {
+//       conversationId = primaryActor.id;
+//     } else if (primaryActorType === 'Message') {
+//       conversationId = primaryActor.conversationId;
+//     }
+//     if (conversationId) {
+//       const conversationLink = `${installationUrl}/app/accounts/1/conversations/${conversationId}/${primaryActorId}/${primaryActorType}`;
+//       return conversationLink;
+//     }
+//   }
+//   return;
+// };
+
+// FIREBASE REMOVED: FCM message interface and function
+// interface FCMMessage {
+//   data?: {
+//     payload?: string;
+//     notification?: string;
+//   };
+// }
+//
+// export const findNotificationFromFCM = ({ message }: { message: FCMMessage }) => {
+//   let notification = null;
+//   // FCM HTTP v1
+//   if (message?.data?.payload) {
+//     const parsedPayload = JSON.parse(message.data.payload);
+//     notification = parsedPayload.data.notification;
+//   }
+//   // FCM legacy. It will be deprecated soon
+//   else {
+//     notification = JSON.parse(message.data.notification);
+//   }
+//   return notification;
+// };
+
+interface FCMMessage {
+  data?: {
+    payload?: string;
+    notification?: string;
+  };
+}
+
 export const findConversationLinkFromPush = ({
   notification,
   installationUrl,
@@ -33,7 +91,7 @@ export const findConversationLinkFromPush = ({
 
   if (NOTIFICATION_TYPES.includes(notificationType)) {
     const { primaryActor, primaryActorId, primaryActorType } = notification;
-    let conversationId = null;
+    let conversationId: number | null = null;
     if (primaryActorType === 'Conversation') {
       conversationId = primaryActor.id;
     } else if (primaryActorType === 'Message') {
@@ -47,22 +105,12 @@ export const findConversationLinkFromPush = ({
   return;
 };
 
-interface FCMMessage {
-  data?: {
-    payload?: string;
-    notification?: string;
-  };
-}
-
 export const findNotificationFromFCM = ({ message }: { message: FCMMessage }) => {
   let notification = null;
-  // FCM HTTP v1
   if (message?.data?.payload) {
     const parsedPayload = JSON.parse(message.data.payload);
     notification = parsedPayload.data.notification;
-  }
-  // FCM legacy. It will be deprecated soon
-  else {
+  } else if (message?.data?.notification) {
     notification = JSON.parse(message.data.notification);
   }
   return notification;

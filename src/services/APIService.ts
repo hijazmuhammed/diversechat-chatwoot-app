@@ -57,6 +57,19 @@ class APIService {
         } else if (nonAccountRoutes.includes(config.url || '')) {
           config.url = `api/v1/${config.url}`;
         }
+
+        // Debug logging for network requests
+        console.log('🌐 [API REQUEST]', {
+          method: config.method?.toUpperCase(),
+          url: `${config.baseURL}${config.url}`,
+          headers: {
+            ...config.headers,
+            ...headers,
+          },
+          data: config.data,
+          timestamp: new Date().toISOString(),
+        });
+
         return {
           ...config,
           headers: {
@@ -65,13 +78,44 @@ class APIService {
           },
         } as InternalAxiosRequestConfig;
       },
-      (error: AxiosError) => Promise.reject(error),
+      (error: AxiosError) => {
+        console.error('❌ [API REQUEST ERROR]', {
+          message: error.message,
+          config: error.config,
+          timestamp: new Date().toISOString(),
+        });
+        return Promise.reject(error);
+      },
     );
 
     this.api.interceptors.response.use(
-      (response: AxiosResponse) => response,
+      (response: AxiosResponse) => {
+        // Debug logging for successful responses
+        console.log('✅ [API RESPONSE]', {
+          status: response.status,
+          statusText: response.statusText,
+          url: response.config.url,
+          headers: response.headers,
+          data: response.data,
+          timestamp: new Date().toISOString(),
+        });
+        return response;
+      },
       async (error: AxiosError) => {
+        // Debug logging for error responses
+        console.error('❌ [API RESPONSE ERROR]', {
+          status: error.response?.status,
+          statusText: error.response?.statusText,
+          url: error.config?.url,
+          method: error.config?.method?.toUpperCase(),
+          errorMessage: error.message,
+          responseData: error.response?.data,
+          requestData: error.config?.data,
+          timestamp: new Date().toISOString(),
+        });
+
         if (error.response?.status === 401) {
+          console.warn('🔒 [AUTH] Unauthorized - logging out user');
           const store = getStore();
           store.dispatch({ type: 'auth/logout' });
         } else {

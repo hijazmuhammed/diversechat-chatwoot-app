@@ -17,10 +17,23 @@ import type {
 
 export class AuthService {
   static async login(credentials: LoginPayload): Promise<LoginResponse | MfaRequiredResponse> {
+    console.log('🔐 [AUTH SERVICE] Starting login process', {
+      email: credentials.email,
+      timestamp: new Date().toISOString(),
+    });
+
     const response = await apiService.post<LoginApiResponse>('auth/sign_in', credentials);
+
+    console.log('🔐 [AUTH SERVICE] Login response received', {
+      status: response.status,
+      mfaRequired: response.data.mfa_required,
+      hasUser: !!response.data.data,
+      timestamp: new Date().toISOString(),
+    });
 
     // Check if MFA is required
     if (response.data.mfa_required) {
+      console.log('🔐 [AUTH SERVICE] MFA required');
       return {
         mfa_required: true,
         mfa_token: response.data.mfa_token,
@@ -28,6 +41,17 @@ export class AuthService {
     }
 
     // Regular login response
+    console.log('✅ [AUTH SERVICE] Login successful', {
+      userId: response.data.data?.id,
+      accountId: response.data.data?.account_id,
+      hasAuthHeaders: !!(
+        response.headers['access-token'] &&
+        response.headers.uid &&
+        response.headers.client
+      ),
+      timestamp: new Date().toISOString(),
+    });
+
     return {
       user: response.data.data,
       headers: {
